@@ -1,0 +1,973 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Dropshipping Manager API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: products
+    description: Product management
+  - name: suppliers
+    description: Supplier management
+  - name: orders
+    description: Order management
+  - name: dashboard
+    description: Dashboard and analytics
+  - name: links
+    description: Saved ad and product links
+  - name: fulfillment
+    description: Order fulfillment queue and tracking
+  - name: shopify
+    description: Shopify store integration
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List all products
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: supplier_id
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Create a product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductInput"
+      responses:
+        "201":
+          description: Created product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get a product by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    put:
+      operationId: updateProduct
+      tags: [products]
+      summary: Update a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductInput"
+      responses:
+        "200":
+          description: Updated product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    delete:
+      operationId: deleteProduct
+      tags: [products]
+      summary: Delete a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /suppliers:
+    get:
+      operationId: listSuppliers
+      tags: [suppliers]
+      summary: List all suppliers
+      responses:
+        "200":
+          description: List of suppliers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Supplier"
+    post:
+      operationId: createSupplier
+      tags: [suppliers]
+      summary: Create a supplier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSupplierInput"
+      responses:
+        "201":
+          description: Created supplier
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Supplier"
+
+  /suppliers/{id}:
+    get:
+      operationId: getSupplier
+      tags: [suppliers]
+      summary: Get a supplier by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Supplier
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Supplier"
+    put:
+      operationId: updateSupplier
+      tags: [suppliers]
+      summary: Update a supplier
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSupplierInput"
+      responses:
+        "200":
+          description: Updated supplier
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Supplier"
+    delete:
+      operationId: deleteSupplier
+      tags: [suppliers]
+      summary: Delete a supplier
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      summary: List all orders
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Create an order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrderInput"
+      responses:
+        "201":
+          description: Created order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get an order by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+    put:
+      operationId: updateOrder
+      tags: [orders]
+      summary: Update an order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateOrderInput"
+      responses:
+        "200":
+          description: Updated order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+    delete:
+      operationId: deleteOrder
+      tags: [orders]
+      summary: Delete an order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /orders/{id}/fulfill:
+    post:
+      operationId: fulfillOrder
+      tags: [fulfillment]
+      summary: Mark an order as fulfilled with tracking info
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FulfillOrderInput"
+      responses:
+        "200":
+          description: Fulfilled order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /fulfillment/queue:
+    get:
+      operationId: getFulfillmentQueue
+      tags: [fulfillment]
+      summary: Get unfulfilled orders needing action
+      responses:
+        "200":
+          description: Unfulfilled orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+
+  /fulfillment/stats:
+    get:
+      operationId: getFulfillmentStats
+      tags: [fulfillment]
+      summary: Get fulfillment status counts
+      responses:
+        "200":
+          description: Fulfillment stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FulfillmentStats"
+
+  /shopify/settings:
+    get:
+      operationId: getShopifySettings
+      tags: [shopify]
+      summary: Get Shopify connection status
+      responses:
+        "200":
+          description: Shopify settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopifyConnectionStatus"
+    post:
+      operationId: saveShopifySettings
+      tags: [shopify]
+      summary: Connect a Shopify store
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShopifySettingsInput"
+      responses:
+        "200":
+          description: Connected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopifyConnectionStatus"
+    delete:
+      operationId: disconnectShopify
+      tags: [shopify]
+      summary: Disconnect Shopify store
+      responses:
+        "204":
+          description: Disconnected
+
+  /shopify/webhook:
+    post:
+      operationId: shopifyWebhook
+      tags: [shopify]
+      summary: Shopify order webhook receiver
+      responses:
+        "200":
+          description: Processed
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary metrics
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/recent-orders:
+    get:
+      operationId: getRecentOrders
+      tags: [dashboard]
+      summary: Get recent orders for dashboard
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Recent orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+
+  /dashboard/low-stock:
+    get:
+      operationId: getLowStockProducts
+      tags: [dashboard]
+      summary: Get products with low stock
+      responses:
+        "200":
+          description: Low stock products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /dashboard/order-status-breakdown:
+    get:
+      operationId: getOrderStatusBreakdown
+      tags: [dashboard]
+      summary: Get order counts by status
+      responses:
+        "200":
+          description: Order status breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StatusCount"
+
+  /dashboard/revenue-by-month:
+    get:
+      operationId: getRevenueByMonth
+      tags: [dashboard]
+      summary: Get revenue grouped by month
+      responses:
+        "200":
+          description: Monthly revenue data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthlyRevenue"
+
+  /links:
+    get:
+      operationId: listLinks
+      tags: [links]
+      summary: List all saved links
+      parameters:
+        - name: platform
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of saved links
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SavedLink"
+    post:
+      operationId: saveLink
+      tags: [links]
+      summary: Save a new link
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveLinkInput"
+      responses:
+        "201":
+          description: Saved link
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedLink"
+
+  /links/stats:
+    get:
+      operationId: getLinkStats
+      tags: [links]
+      summary: Get link counts by platform
+      responses:
+        "200":
+          description: Link stats by platform
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LinkStats"
+
+  /links/{id}:
+    patch:
+      operationId: updateLink
+      tags: [links]
+      summary: Update a saved link's title or notes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateLinkInput"
+      responses:
+        "200":
+          description: Updated link
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedLink"
+    delete:
+      operationId: deleteLink
+      tags: [links]
+      summary: Delete a saved link
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        sku:
+          type: string
+        description:
+          type: string
+        cost_price:
+          type: number
+        sell_price:
+          type: number
+        stock_quantity:
+          type: integer
+        status:
+          type: string
+        supplier_id:
+          type: integer
+        supplier_name:
+          type: string
+        supplier_url:
+          type: string
+        created_at:
+          type: string
+        updated_at:
+          type: string
+      required:
+        - id
+        - name
+        - sku
+        - cost_price
+        - sell_price
+        - stock_quantity
+        - status
+        - created_at
+
+    CreateProductInput:
+      type: object
+      properties:
+        name:
+          type: string
+        sku:
+          type: string
+        description:
+          type: string
+        cost_price:
+          type: number
+        sell_price:
+          type: number
+        stock_quantity:
+          type: integer
+        status:
+          type: string
+        supplier_id:
+          type: integer
+        supplier_url:
+          type: string
+      required:
+        - name
+        - sku
+        - cost_price
+        - sell_price
+        - stock_quantity
+
+    Supplier:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        website:
+          type: string
+        contact_email:
+          type: string
+        contact_phone:
+          type: string
+        country:
+          type: string
+        notes:
+          type: string
+        product_count:
+          type: integer
+        created_at:
+          type: string
+      required:
+        - id
+        - name
+        - created_at
+
+    CreateSupplierInput:
+      type: object
+      properties:
+        name:
+          type: string
+        website:
+          type: string
+        contact_email:
+          type: string
+        contact_phone:
+          type: string
+        country:
+          type: string
+        notes:
+          type: string
+      required:
+        - name
+
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+        order_number:
+          type: string
+        customer_name:
+          type: string
+        customer_email:
+          type: string
+        customer_address:
+          type: string
+        status:
+          type: string
+        total_amount:
+          type: number
+        notes:
+          type: string
+        shopify_order_id:
+          type: string
+        fulfillment_status:
+          type: string
+        tracking_number:
+          type: string
+        tracking_company:
+          type: string
+        fulfilled_at:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        created_at:
+          type: string
+        updated_at:
+          type: string
+      required:
+        - id
+        - order_number
+        - customer_name
+        - status
+        - fulfillment_status
+        - total_amount
+        - created_at
+
+    OrderItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        product_id:
+          type: integer
+        product_name:
+          type: string
+        supplier_url:
+          type: string
+        quantity:
+          type: integer
+        unit_price:
+          type: number
+      required:
+        - id
+        - product_id
+        - quantity
+        - unit_price
+
+    CreateOrderInput:
+      type: object
+      properties:
+        customer_name:
+          type: string
+        customer_email:
+          type: string
+        customer_address:
+          type: string
+        notes:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CreateOrderItemInput"
+      required:
+        - customer_name
+        - items
+
+    CreateOrderItemInput:
+      type: object
+      properties:
+        product_id:
+          type: integer
+        quantity:
+          type: integer
+        unit_price:
+          type: number
+      required:
+        - product_id
+        - quantity
+        - unit_price
+
+    UpdateOrderInput:
+      type: object
+      properties:
+        status:
+          type: string
+        notes:
+          type: string
+        customer_address:
+          type: string
+
+    DashboardSummary:
+      type: object
+      properties:
+        total_revenue:
+          type: number
+        total_orders:
+          type: integer
+        total_products:
+          type: integer
+        total_suppliers:
+          type: integer
+        pending_orders:
+          type: integer
+        low_stock_count:
+          type: integer
+        revenue_this_month:
+          type: number
+        orders_this_month:
+          type: integer
+      required:
+        - total_revenue
+        - total_orders
+        - total_products
+        - total_suppliers
+        - pending_orders
+        - low_stock_count
+        - revenue_this_month
+        - orders_this_month
+
+    StatusCount:
+      type: object
+      properties:
+        status:
+          type: string
+        count:
+          type: integer
+      required:
+        - status
+        - count
+
+    MonthlyRevenue:
+      type: object
+      properties:
+        month:
+          type: string
+        revenue:
+          type: number
+        order_count:
+          type: integer
+      required:
+        - month
+        - revenue
+        - order_count
+
+    SavedLink:
+      type: object
+      properties:
+        id:
+          type: integer
+        url:
+          type: string
+        platform:
+          type: string
+        title:
+          type: string
+        notes:
+          type: string
+        saved_at:
+          type: string
+      required:
+        - id
+        - url
+        - platform
+        - saved_at
+
+    SaveLinkInput:
+      type: object
+      properties:
+        url:
+          type: string
+        title:
+          type: string
+        notes:
+          type: string
+      required:
+        - url
+
+    UpdateLinkInput:
+      type: object
+      properties:
+        title:
+          type: string
+        notes:
+          type: string
+
+    LinkStats:
+      type: object
+      properties:
+        platform:
+          type: string
+        count:
+          type: integer
+      required:
+        - platform
+        - count
+
+    FulfillOrderInput:
+      type: object
+      properties:
+        tracking_number:
+          type: string
+        tracking_company:
+          type: string
+        notify_customer:
+          type: boolean
+      required:
+        - tracking_number
+
+    FulfillmentStats:
+      type: object
+      properties:
+        unfulfilled:
+          type: integer
+        fulfilled:
+          type: integer
+      required:
+        - unfulfilled
+        - fulfilled
+
+    ShopifyConnectionStatus:
+      type: object
+      properties:
+        connected:
+          type: boolean
+        store_url:
+          type: string
+        connected_at:
+          type: string
+      required:
+        - connected
+
+    ShopifySettingsInput:
+      type: object
+      properties:
+        store_url:
+          type: string
+        access_token:
+          type: string
+        webhook_secret:
+          type: string
+      required:
+        - store_url
+        - access_token
